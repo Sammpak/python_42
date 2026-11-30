@@ -1,10 +1,12 @@
 from abc import ABC, abstractmethod
 from typing import Any
 
+
 class Ingest_Error(Exception):
     def __init__(self, message: str = "Unknown ingest error") -> None:
         self.message = message
         super().__init__(self.message)
+
 
 class DataProcessor(ABC):
     def __init__(self) -> None:
@@ -28,12 +30,13 @@ class DataProcessor(ABC):
                 res.append((i, value))
             return res
 
+
 # int, float, set, list
 class NumericProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
 
-    def validate(self, data) -> bool:
+    def validate(self, data: Any) -> bool:
         # bool
         if (isinstance(data, bool)):
             return False
@@ -72,14 +75,15 @@ class NumericProcessor(DataProcessor):
         for rank, value in res:
             print(f"Numeric value {rank}: {value}")
         return res
-    
+
+
 # list
 class TextProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
 
     # str, list, set
-    def validate(self, data) -> bool:
+    def validate(self, data: Any) -> bool:
         if (isinstance(data, str)):
             return True
         elif (isinstance(data, tuple) or isinstance(data, list)):
@@ -108,13 +112,14 @@ class TextProcessor(DataProcessor):
         for rank, value in res:
             print(f"Text value {rank}: {value}")
         return res
-    
+
+
 # dict, list
 class LogProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
 
-    def validate(self, data) -> bool:
+    def validate(self, data: Any) -> bool:
         if (isinstance(data, dict)):
             return True
         elif (isinstance(data, list)):
@@ -124,7 +129,7 @@ class LogProcessor(DataProcessor):
             return True
         return False
 
-    def ingest(self, data: dict[str, str]) -> None:
+    def ingest(self, data: Any) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper log data")
         if isinstance(data, dict):
@@ -133,12 +138,12 @@ class LogProcessor(DataProcessor):
             entry = ", ".join(f"{key}:{value}" for key, value in log.items())
             self._stack.append(entry)
 
-
     def output(self) -> list[tuple[int, str]]:
         res = super().output()
         for rank, value in res:
             print(f"Text value {rank}: {value}")
         return res
+
 
 if __name__ == "__main__":
     print("=== Code Nexus - Data Processor ===")
@@ -146,7 +151,9 @@ if __name__ == "__main__":
     print("Testing Numeric Processor...")
     nume_process = NumericProcessor()
     print(f"Trying to validate input '42': {nume_process.validate(42)}")
-    print(f"Trying to validate input 'hello': {nume_process.validate("hello")}")
+    print("Trying to validate input 'hello':"
+          f"{nume_process.validate('hello')}")
+
     print(f"Trying to validate input 'True': {nume_process.validate(True)}")
 
     print("Test invalid ingestion of string 'foo' without prior validation:")
@@ -169,8 +176,16 @@ if __name__ == "__main__":
     print(" ")
     print("Testing Log Processor...")
     log_process = LogProcessor()
-    print(f"Trying to validate input 'Hello': {log_process.validate('Hello')}")
+    print("Trying to validate input 'Hello':"
+          f"{log_process.validate('Hello')}")
 
-    print("Processing data: [{'log_level': 'NOTICE', 'log_message': 'Connection to server'}, {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}]")
-    log_process.ingest([{'log_level': 'NOTICE', 'log_message': 'Connection to server'}, {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}])
+    print("Processing data:"
+          "[{'log_level': 'NOTICE',"
+          "'log_message': 'Connection to server'},"
+          "{'log_level': 'ERROR',"
+          "'log_message': 'Unauthorized access!!'}]")
+
+    log_process.ingest([
+        {'log_level': 'NOTICE', 'log_message': 'Connection to server'},
+        {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}])
     log_process.output()

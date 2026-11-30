@@ -168,7 +168,11 @@ if __name__ == "__main__":
     print("Registering Numeric Processor")
     numeric = NumericProcessor()
     stream.register_processor(numeric)
-    batch = ['Hello world', [3.14, -1, 2.71], [{'log_level': 'WARNING'}], 42, ['Hi', 'five']]
+    batch = ['Hello world',
+             [3.14, -1, 2.71],
+             [{'log_level': 'WARNING'}],
+             42,
+             ['Hi', 'five']]
     stream.process_stream(batch)
 
     print("== DataStream statistics ==")
@@ -181,7 +185,11 @@ if __name__ == "__main__":
     stream.register_processor(log_Processor)
     stream.register_processor(str_processor)
     print("sending the same batch again")
-    batch = ['Hello world', [3.14, -1, 2.71], [{'log_level': 'WARNING'}], 42, ['Hi', 'five']]
+    batch = ['Hello world',
+             [3.14, -1, 2.71],
+             [{'log_level': 'WARNING'}],
+             42,
+             ['Hi', 'five']]
     stream.process_stream(batch)
     print("== DataStream statistics ==")
     stream.print_processors_stats()

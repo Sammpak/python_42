@@ -44,7 +44,7 @@ def modify_file(file_name: str) -> None:
         print(f"Error modify file '{file_name}': {e}")
 
 
-def opening_file(file_name: str) -> None:
+def opening_file(file_name: str) -> bool:
     print(f"Accessing file '{file_name}'")
     try:
         with open(file_name, "r") as f:
@@ -53,6 +53,8 @@ def opening_file(file_name: str) -> None:
         print("")
     except Exception as e:
         print(f"Error opening file '{file_name}': {e}")
+        return False
+    return True
 
 
 if __name__ == "__main__":
@@ -63,5 +65,5 @@ if __name__ == "__main__":
         print("Usage: ft_ancient_text.py <file>")
     else:
         print("=== Cyber Archives Recovery & Preservation ===")
-        opening_file(argv[0])
-        modify_file(argv[0])
+        if (opening_file(argv[0]) is True):
+            modify_file(argv[0])

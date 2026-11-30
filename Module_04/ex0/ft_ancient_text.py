@@ -3,6 +3,7 @@ import sys
 
 def opening_file(file_name: str) -> None:
     print(f"Accessing file '{file_name}'")
+    f = None
     try:
         f = open(file_name, "r", encoding="utf-8")
 
@@ -16,8 +17,10 @@ def opening_file(file_name: str) -> None:
         print(f"File '{file_name}' closed.")
     except Exception as e:
         print(f"Error opening file '{file_name}': {e}")
-        if f is not None:
+    finally:
+        if f is not None and not f.closed:
             f.close()
+            print(f"File {file_name} closed.")
 
 
 if __name__ == "__main__":
