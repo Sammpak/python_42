@@ -21,14 +21,13 @@ class DataProcessor(ABC):
     def ingest(self, data: Any) -> None:
         pass
 
-    def output(self) -> list[tuple[int, str]]:
+    def output(self) -> tuple[int, str]:
         if not self._stack:
             raise Ingest_Error("Empty stack")
-        else:
-            res: list[tuple[int, str]] = []
-            for i, value in enumerate(self._stack):
-                res.append((i, value))
-            return res
+        value = self._stack.pop(0)
+        rank = self._rank
+        self._rank += 1
+        return (rank, value)
 
 
 # int, float, set, list
@@ -55,7 +54,7 @@ class NumericProcessor(DataProcessor):
             return False
 
     # convert to str and store in list ig
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: int | float | list[int | float]) -> None:
         try:
             if (self.validate(data)):
                 # int & float
@@ -69,12 +68,6 @@ class NumericProcessor(DataProcessor):
                 raise Ingest_Error("Improper numeric data")
         except (Ingest_Error, Exception) as e:
             print(f"Got exception: {e}")
-
-    def output(self) -> list[tuple[int, str]]:
-        res = super().output()
-        for rank, value in res:
-            print(f"Numeric value {rank}: {value}")
-        return res
 
 
 # list
@@ -94,7 +87,7 @@ class TextProcessor(DataProcessor):
         else:
             return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: str | list[str]) -> None:
         try:
             if (self.validate(data)):
                 if (isinstance(data, str)):
@@ -106,12 +99,6 @@ class TextProcessor(DataProcessor):
                 raise Ingest_Error("Improper numeric data")
         except (Ingest_Error, Exception) as e:
             print(f"Got exception: {e}")
-
-    def output(self) -> list[tuple[int, str]]:
-        res = super().output()
-        for rank, value in res:
-            print(f"Text value {rank}: {value}")
-        return res
 
 
 # dict, list
@@ -129,7 +116,7 @@ class LogProcessor(DataProcessor):
             return True
         return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: dict[str, str] | list[dict[str, str]]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper log data")
         if isinstance(data, dict):
@@ -137,12 +124,6 @@ class LogProcessor(DataProcessor):
         for log in data:
             entry = ", ".join(f"{key}:{value}" for key, value in log.items())
             self._stack.append(entry)
-
-    def output(self) -> list[tuple[int, str]]:
-        res = super().output()
-        for rank, value in res:
-            print(f"Text value {rank}: {value}")
-        return res
 
 
 if __name__ == "__main__":
@@ -189,3 +170,8 @@ if __name__ == "__main__":
         {'log_level': 'NOTICE', 'log_message': 'Connection to server'},
         {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}])
     log_process.output()
+
+    print("Extracting 3 values...")
+    for _ in range(3):
+        rank, value = nume_process.output()
+        print(f"Numeric value {rank}: {value}")

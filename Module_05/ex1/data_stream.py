@@ -65,11 +65,6 @@ class NumericProcessor(DataProcessor):
             self._stack.append(str(nbr))
             self._total += 1
 
-    def output(self) -> tuple[int, str]:
-        rank, value = super().output()
-        print(f"Numeric value {rank}: {value}")
-        return (rank, value)
-
 
 # str, list/tuple of str
 class TextProcessor(DataProcessor):
@@ -95,11 +90,6 @@ class TextProcessor(DataProcessor):
         for c in data:
             self._stack.append(c)
             self._total += 1
-
-    def output(self) -> tuple[int, str]:
-        rank, value = super().output()
-        print(f"Text value {rank}: {value}")
-        return (rank, value)
 
 
 # dict, list of dict
@@ -127,11 +117,6 @@ class LogProcessor(DataProcessor):
             entry = ", ".join(f"{key}:{value}" for key, value in log.items())
             self._stack.append(entry)
             self._total += 1
-
-    def output(self) -> tuple[int, str]:
-        rank, value = super().output()
-        print(f"Log entry {rank}: {value}")
-        return (rank, value)
 
 
 class DataStream:
