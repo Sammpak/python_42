@@ -36,7 +36,7 @@ class DataProcessor(ABC):
               f"remaining {len(self._stack)} on processor")
 
 
-# int, float, list/tuple of int & float
+# int, float, list of int & float
 class NumericProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
@@ -47,7 +47,7 @@ class NumericProcessor(DataProcessor):
             return False
         if isinstance(data, (int, float)):
             return True
-        if isinstance(data, (tuple, list)):
+        if isinstance(data, list):
             for nbr in data:
                 if isinstance(nbr, bool):
                     return False
@@ -56,17 +56,16 @@ class NumericProcessor(DataProcessor):
             return True
         return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: int | float | list[int | float]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper numeric data")
-        if isinstance(data, (int, float)):
-            data = [data]
-        for nbr in data:
+        items = [data] if isinstance(data, (int, float)) else data
+        for nbr in items:
             self._stack.append(str(nbr))
             self._total += 1
 
 
-# str, list/tuple of str
+# str, list of str
 class TextProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
@@ -75,46 +74,57 @@ class TextProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
         if isinstance(data, str):
             return True
-        if isinstance(data, (tuple, list)):
+        if isinstance(data, list):
             for c in data:
                 if not isinstance(c, str):
                     return False
             return True
         return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: str | list[str]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper text data")
-        if isinstance(data, str):
-            data = [data]
-        for c in data:
+        items = [data] if isinstance(data, str) else data
+        for c in items:
             self._stack.append(c)
             self._total += 1
 
 
-# dict, list of dict
+# dict of str -> str, list of such dicts
 class LogProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
         self._name = "Log Processor"
 
+    def _is_log(self, log: Any) -> bool:
+        if not isinstance(log, dict):
+            return False
+        for key, value in log.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                return False
+        return True
+
     def validate(self, data: Any) -> bool:
         if isinstance(data, dict):
-            return True
+            return self._is_log(data)
         if isinstance(data, list):
             for log in data:
-                if not isinstance(log, dict):
+                if not self._is_log(log):
                     return False
             return True
         return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: dict[str, str] | list[dict[str, str]]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper log data")
-        if isinstance(data, dict):
-            data = [data]
-        for log in data:
-            entry = ", ".join(f"{key}:{value}" for key, value in log.items())
+        items = [data] if isinstance(data, dict) else data
+        for log in items:
+            level = log.get("log_level")
+            message = log.get("log_message")
+            if level is not None and message is not None:
+                entry = f"{level}: {message}"
+            else:
+                entry = ", ".join(f"{k}: {v}" for k, v in log.items())
             self._stack.append(entry)
             self._total += 1
 
@@ -149,34 +159,32 @@ if __name__ == "__main__":
     print("=== Code Nexus - Data Stream ===")
     print("Initialize Data Stream...")
     stream = DataStream()
+    stream.print_processors_stats()
 
     print("Registering Numeric Processor")
     numeric = NumericProcessor()
     stream.register_processor(numeric)
-    batch = ['Hello world',
-             [3.14, -1, 2.71],
-             [{'log_level': 'WARNING'}],
-             42,
-             ['Hi', 'five']]
-    stream.process_stream(batch)
 
-    print("== DataStream statistics ==")
+    batch: list[Any] = [
+        'Hello world',
+        [3.14, -1, 2.71],
+        [{'log_level': 'WARNING',
+          'log_message': 'Telnet access! Use ssh instead'},
+         {'log_level': 'INFO', 'log_message': 'User wil is connected'}],
+        42,
+        ['Hi', 'five'],
+    ]
+    print(f"Send first batch of data on stream: {batch}")
+    stream.process_stream(batch)
     stream.print_processors_stats()
 
-    print("")
     print("Registering other data processors")
-    log_Processor = LogProcessor()
-    str_processor = TextProcessor()
-    stream.register_processor(log_Processor)
-    stream.register_processor(str_processor)
-    print("sending the same batch again")
-    batch = ['Hello world',
-             [3.14, -1, 2.71],
-             [{'log_level': 'WARNING'}],
-             42,
-             ['Hi', 'five']]
+    text = TextProcessor()
+    log = LogProcessor()
+    stream.register_processor(text)
+    stream.register_processor(log)
+    print("Send the same batch again")
     stream.process_stream(batch)
-    print("== DataStream statistics ==")
     stream.print_processors_stats()
 
     print("Consume some elements from the data processors: "
@@ -184,6 +192,6 @@ if __name__ == "__main__":
     for _ in range(3):
         numeric.output()
     for _ in range(2):
-        str_processor.output()
-    log_Processor.output()
+        text.output()
+    log.output()
     stream.print_processors_stats()
