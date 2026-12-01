@@ -36,7 +36,7 @@ class DataProcessor(ABC):
               f"remaining {len(self._stack)} on processor")
 
 
-# int, float, list/tuple of int & float
+# int, float, list of int & float
 class NumericProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
@@ -47,7 +47,7 @@ class NumericProcessor(DataProcessor):
             return False
         if isinstance(data, (int, float)):
             return True
-        if isinstance(data, (tuple, list)):
+        if isinstance(data, list):
             for nbr in data:
                 if isinstance(nbr, bool):
                     return False
@@ -56,17 +56,16 @@ class NumericProcessor(DataProcessor):
             return True
         return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: int | float | list[int | float]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper numeric data")
-        if isinstance(data, (int, float)):
-            data = [data]
-        for nbr in data:
+        items = [data] if isinstance(data, (int, float)) else data
+        for nbr in items:
             self._stack.append(str(nbr))
             self._total += 1
 
 
-# str, list/tuple of str
+# str, list of str
 class TextProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
@@ -75,19 +74,18 @@ class TextProcessor(DataProcessor):
     def validate(self, data: Any) -> bool:
         if isinstance(data, str):
             return True
-        if isinstance(data, (tuple, list)):
+        if isinstance(data, list):
             for c in data:
                 if not isinstance(c, str):
                     return False
             return True
         return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: str | list[str]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper text data")
-        if isinstance(data, str):
-            data = [data]
-        for c in data:
+        items = [data] if isinstance(data, str) else data
+        for c in items:
             self._stack.append(c)
             self._total += 1
 
@@ -98,28 +96,35 @@ class LogProcessor(DataProcessor):
         super().__init__()
         self._name = "Log Processor"
 
+    def _is_log(self, log: Any) -> bool:
+        if not isinstance(log, dict):
+            return False
+        for key, value in log.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                return False
+        return True
+
     def validate(self, data: Any) -> bool:
         if isinstance(data, dict):
-            return True
+            return self._is_log(data)
         if isinstance(data, list):
             for log in data:
-                if not isinstance(log, dict):
+                if not self._is_log(log):
                     return False
             return True
         return False
 
-    def ingest(self, data: Any) -> None:
+    def ingest(self, data: dict[str, str] | list[dict[str, str]]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper log data")
-        if isinstance(data, dict):
-            data = [data]
-        for log in data:
+        items = [data] if isinstance(data, dict) else data
+        for log in items:
             level = log.get("log_level")
             message = log.get("log_message")
             if level is not None and message is not None:
                 entry = f"{level}: {message}"
             else:
-                entry = ", ".join(f"{k}:{v}" for k, v in log.items())
+                entry = ", ".join(f"{k}: {v}" for k, v in log.items())
             self._stack.append(entry)
             self._total += 1
 
@@ -201,7 +206,7 @@ if __name__ == "__main__":
     stream.register_processor(TextProcessor())
     stream.register_processor(LogProcessor())
 
-    batch1 = [
+    batch1: list[Any] = [
         'Hello world',
         [3.14, -1, 2.71],
         [{'log_level': 'WARNING',
@@ -218,7 +223,7 @@ if __name__ == "__main__":
     stream.output_pipeline(3, CSVExportPlugin())
     stream.print_processors_stats()
 
-    batch2 = [
+    batch2: list[Any] = [
         21,
         ['I love AI', 'LLMs are wonderful', 'Stay healthy'],
         [{'log_level': 'ERROR', 'log_message': '500 server crash'},
