@@ -30,88 +30,75 @@ class DataProcessor(ABC):
         return (rank, value)
 
 
-# int, float, set, list
+# int, float, list of int & float
 class NumericProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
 
     def validate(self, data: Any) -> bool:
-        # bool
-        if (isinstance(data, bool)):
+        if isinstance(data, bool):
             return False
-        # int & float
-        elif (isinstance(data, int) or isinstance(data, float)):
+        if isinstance(data, (int, float)):
             return True
-        # tuple int & float
-        elif (isinstance(data, tuple) or isinstance(data, list)):
+        if isinstance(data, list):
             for nbr in data:
-                if (isinstance(nbr, bool)):
+                if isinstance(nbr, bool):
                     return False
-                if (not isinstance(nbr, int) and not isinstance(nbr, float)):
+                if not isinstance(nbr, (int, float)):
                     return False
             return True
-        else:
-            return False
+        return False
 
-    # convert to str and store in list ig
     def ingest(self, data: int | float | list[int | float]) -> None:
-        try:
-            if (self.validate(data)):
-                # int & float
-                if (isinstance(data, int) or isinstance(data, float)):
-                    self._stack.append(str(data))
-                    print(f"{self._stack}")
-                elif (isinstance(data, tuple) or isinstance(data, list)):
-                    for nbr in data:
-                        self._stack.append(str(nbr))
-            else:
-                raise Ingest_Error("Improper numeric data")
-        except (Ingest_Error, Exception) as e:
-            print(f"Got exception: {e}")
+        if not self.validate(data):
+            raise Ingest_Error("Improper numeric data")
+        items = [data] if isinstance(data, (int, float)) else data
+        for nbr in items:
+            self._stack.append(str(nbr))
 
 
-# list
+# str, list of str
 class TextProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
 
-    # str, list, set
     def validate(self, data: Any) -> bool:
-        if (isinstance(data, str)):
+        if isinstance(data, str):
             return True
-        elif (isinstance(data, tuple) or isinstance(data, list)):
+        if isinstance(data, list):
             for c in data:
-                if (not isinstance(c, str)):
+                if not isinstance(c, str):
                     return False
             return True
-        else:
-            return False
+        return False
 
     def ingest(self, data: str | list[str]) -> None:
-        try:
-            if (self.validate(data)):
-                if (isinstance(data, str)):
-                    self._stack.append(data)
-                elif (isinstance(data, tuple) or isinstance(data, list)):
-                    for c in data:
-                        self._stack.append(c)
-            else:
-                raise Ingest_Error("Improper numeric data")
-        except (Ingest_Error, Exception) as e:
-            print(f"Got exception: {e}")
+        if not self.validate(data):
+            raise Ingest_Error("Improper text data")
+        items = [data] if isinstance(data, str) else data
+        for c in items:
+            self._stack.append(c)
 
 
-# dict, list
+# dict of str -> str, list of such dicts
 class LogProcessor(DataProcessor):
     def __init__(self) -> None:
         super().__init__()
 
+    def _is_log(self, log: Any) -> bool:
+        if not isinstance(log, dict):
+            return False
+        for key, value in log.items():
+            if not isinstance(key, str) or not isinstance(value, str):
+                return False
+        return True
+
     def validate(self, data: Any) -> bool:
-        if (isinstance(data, dict)):
-            return True
-        elif (isinstance(data, list)):
-            for nbr in data:
-                if (not isinstance(nbr, dict)):
+        if isinstance(data, dict):
+            return self._is_log(data)
+        if isinstance(data, list):
+            for log in data:
+                if not self._is_log(log):
                     return False
             return True
         return False
@@ -119,10 +106,14 @@ class LogProcessor(DataProcessor):
     def ingest(self, data: dict[str, str] | list[dict[str, str]]) -> None:
         if not self.validate(data):
             raise Ingest_Error("Improper log data")
-        if isinstance(data, dict):
-            data = [data]
-        for log in data:
-            entry = ", ".join(f"{key}:{value}" for key, value in log.items())
+        items = [data] if isinstance(data, dict) else data
+        for log in items:
+            level = log.get("log_level")
+            message = log.get("log_message")
+            if level is not None and message is not None:
+                entry = f"{level}: {message}"
+            else:
+                entry = ", ".join(f"{k}: {v}" for k, v in log.items())
             self._stack.append(entry)
 
 
@@ -130,48 +121,43 @@ if __name__ == "__main__":
     print("=== Code Nexus - Data Processor ===")
 
     print("Testing Numeric Processor...")
-    nume_process = NumericProcessor()
-    print(f"Trying to validate input '42': {nume_process.validate(42)}")
-    print("Trying to validate input 'hello':"
-          f"{nume_process.validate('hello')}")
-
-    print(f"Trying to validate input 'True': {nume_process.validate(True)}")
-
-    print("Test invalid ingestion of string 'foo' without prior validation:")
-    nume_process.ingest("foo")
-
+    numeric = NumericProcessor()
+    print(f"Trying to validate input '42': {numeric.validate(42)}")
+    print(f"Trying to validate input 'Hello': {numeric.validate('Hello')}")
+    print("Test invalid ingestion of string 'foo' without prior "
+          "validation:")
+    try:
+        numeric.ingest("foo")
+    except Ingest_Error as e:
+        print(f"Got exception: {e}")
     print(f"Processing data: {[1, 2, 3, 4, 5]}")
-    nume_process.ingest([1, 2, 3, 4, 5])
-
-    res = nume_process.output()
-
-    print(" ")
-    text_process = TextProcessor()
-    print("Testing Text Processor...")
-    print(f"Trying to validate input '42': {text_process.validate(42)}")
-
-    print("Processing data: ['Hello', 'Nexus', 'World']")
-    text_process.ingest(['Hello', 'Nexus', 'World'])
-    text_process.output()
-
-    print(" ")
-    print("Testing Log Processor...")
-    log_process = LogProcessor()
-    print("Trying to validate input 'Hello':"
-          f"{log_process.validate('Hello')}")
-
-    print("Processing data:"
-          "[{'log_level': 'NOTICE',"
-          "'log_message': 'Connection to server'},"
-          "{'log_level': 'ERROR',"
-          "'log_message': 'Unauthorized access!!'}]")
-
-    log_process.ingest([
-        {'log_level': 'NOTICE', 'log_message': 'Connection to server'},
-        {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'}])
-    log_process.output()
-
+    numeric.ingest([1, 2, 3, 4, 5])
     print("Extracting 3 values...")
     for _ in range(3):
-        rank, value = nume_process.output()
+        rank, value = numeric.output()
         print(f"Numeric value {rank}: {value}")
+
+    print()
+    print("Testing Text Processor...")
+    text = TextProcessor()
+    print(f"Trying to validate input '42': {text.validate(42)}")
+    print("Processing data: ['Hello', 'Nexus', 'World']")
+    text.ingest(['Hello', 'Nexus', 'World'])
+    print("Extracting 1 value...")
+    rank, value = text.output()
+    print(f"Text value {rank}: {value}")
+
+    print()
+    print("Testing Log Processor...")
+    log = LogProcessor()
+    print(f"Trying to validate input 'Hello': {log.validate('Hello')}")
+    logs = [
+        {'log_level': 'NOTICE', 'log_message': 'Connection to server'},
+        {'log_level': 'ERROR', 'log_message': 'Unauthorized access!!'},
+    ]
+    print(f"Processing data: {logs}")
+    log.ingest(logs)
+    print("Extracting 2 values...")
+    for _ in range(2):
+        rank, value = log.output()
+        print(f"Log entry {rank}: {value}")
