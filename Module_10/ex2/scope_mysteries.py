@@ -1,4 +1,4 @@
-from typing import Callable, Any, Tuple
+from typing import Callable, Any
 
 
 def mage_counter() -> Callable:
@@ -28,22 +28,16 @@ def enchantment_factory(enchantment_type: str) -> Callable:
     return enchanted
 
 
-def store(value: int):
-    print(f"recall {value}")
-
-
-def recall(value: int):
-    print(f"recall {value}")
-
-
 def memory_vault() -> dict[str, Callable]:
-    dictionary: dict[str, int]
-    def manage_dict(*target: Callable) -> dict[str, int]:
-        return ""
-    # store
-    # recall
+    vault: dict[str, Any] = {}
 
-    return manage_dict
+    def store(key: str, value: Any) -> None:
+        vault[key] = value
+
+    def recall(key: str) -> Any:
+        return vault.get(key, "Memory not found")
+
+    return {"store": store, "recall": recall}
 
 
 if __name__ == "__main__":
@@ -68,6 +62,7 @@ if __name__ == "__main__":
     print(flaming_sword("sword"))
     print(flaming_sword("shield"))
 
-    stack = memory_vault()
-    print(stack(store(42)))
-    print(stack(recall(42)))
+    vault = memory_vault()
+    vault["store"]("answer", 42)
+    print(vault["recall"]("answer"))
+
