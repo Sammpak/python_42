@@ -1,19 +1,18 @@
-from ex0.creature import Creature
 from ex0.factories import CreatureFactory
 from .creature import Sproutling, Bloomelle, Shiftling, Morphagon
 
 
 class HealingCreatureFactory(CreatureFactory):
-    def create_base(self) -> Creature:
-        return Sproutling("Sproutling", "grass")
+    def create_base(self) -> Sproutling:
+        return Sproutling("Sproutling", "Grass")
 
-    def create_evolved(self) -> Creature:
+    def create_evolved(self) -> Bloomelle:
         return Bloomelle("Bloomelle", "Grass/Fairy")
 
 
 class TransformCreatureFactory(CreatureFactory):
-    def create_base(self) -> Creature:
-        return Shiftling("Shiftling", "normal")
+    def create_base(self) -> Shiftling:
+        return Shiftling("Shiftling", "Normal")
 
-    def create_evolved(self) -> Creature:
+    def create_evolved(self) -> Morphagon:
         return Morphagon("Morphagon", "Normal/Dragon")

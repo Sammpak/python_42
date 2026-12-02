@@ -3,15 +3,15 @@ from abc import ABC, abstractmethod
 
 class HealCapability(ABC):
     @abstractmethod
-    def heal(self) -> None:
+    def heal(self) -> str:
         pass
 
 
 class TransformCapability(ABC):
     @abstractmethod
-    def revert(self) -> None:
+    def revert(self) -> str:
         pass
 
     @abstractmethod
-    def transform(self) -> None:
+    def transform(self) -> str:
         pass

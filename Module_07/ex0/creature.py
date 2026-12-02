@@ -3,11 +3,11 @@ from abc import ABC, abstractmethod
 
 class Creature(ABC):
     def __init__(self, name: str, creature_type: str) -> None:
-        self.name = name
+        self._name = name
         self.creature_type = creature_type
 
     def describe(self) -> str:
-        return f"{self.name} is a {self.creature_type} type Creature"
+        return f"{self._name} is a {self.creature_type} type Creature"
 
     @abstractmethod
     def attack(self) -> str:
@@ -19,7 +19,7 @@ class Flameling(Creature):
         super().__init__("Flameling", "Fire")
 
     def attack(self) -> str:
-        return f"{self.name} uses Ember!"
+        return f"{self._name} uses Ember!"
 
 
 class Pyrodon(Creature):
@@ -27,7 +27,7 @@ class Pyrodon(Creature):
         super().__init__("Pyrodon", "Fire/Flying")
 
     def attack(self) -> str:
-        return f"{self.name} uses Flamethrower!"
+        return f"{self._name} uses Flamethrower!"
 
 
 class Aquabub(Creature):
@@ -35,7 +35,7 @@ class Aquabub(Creature):
         super().__init__("Aquabub", "Water")
 
     def attack(self) -> str:
-        return f"{self.name} uses Water Gun!"
+        return f"{self._name} uses Water Gun!"
 
 
 class Torragon(Creature):
@@ -43,4 +43,4 @@ class Torragon(Creature):
         super().__init__("Torragon", "Water")
 
     def attack(self) -> str:
-        return f"{self.name} uses Hydro Pump!"
+        return f"{self._name} uses Hydro Pump!"
