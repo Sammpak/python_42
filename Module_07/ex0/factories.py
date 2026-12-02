@@ -14,24 +14,15 @@ class CreatureFactory(ABC):
 
 class FlameFactory(CreatureFactory):
     def create_base(self) -> Creature:
-        return Flameling("Flameling", "Fire")
+        return Flameling()
 
     def create_evolved(self) -> Creature:
-        return Pyrodon("Pyrodon", "Fire/Flying")
+        return Pyrodon()
 
 
 class AquaFactory(CreatureFactory):
     def create_base(self) -> Creature:
-        return Aquabub("Aquabub", "Water")
+        return Aquabub()
 
     def create_evolved(self) -> Creature:
-        return Torragon("Torragon", "Water")
-
-
-def fight(mob1: Creature, mob2: Creature) -> None:
-    mob1.describe()
-    print("vs.")
-    mob2.describe()
-    print("fight!")
-    mob1.attack()
-    mob2.attack()
+        return Torragon()
