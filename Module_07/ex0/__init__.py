@@ -1,24 +1,3 @@
-from .creature import (
-    Creature,
-    Flameling,
-    Pyrodon,
-    Aquabub,
-    Torragon,
-)
-from .factories import (
-    FlameFactory,
-    AquaFactory,
-    fight,
-)
+from .factories import CreatureFactory, FlameFactory, AquaFactory
 
-__all__ = [
-    "Creature",
-    "Flameling",
-    "Pyrodon",
-    "Aquabub",
-    "Torragon",
-    "FlameFactory",
-    "AquaFactory",
-    "fight",
-    "FlameFactory",
-]
+__all__ = ["CreatureFactory", "FlameFactory", "AquaFactory"]
