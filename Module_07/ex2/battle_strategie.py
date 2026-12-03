@@ -29,7 +29,8 @@ class AggressiveStrategy(BattleStrategy):
         return isinstance(creature, TransformCapability)
 
     def act(self, creature: Creature) -> list[str]:
-        if not self.is_valid(creature):
+        if (not self.is_valid(creature)
+                or not isinstance(creature, TransformCapability)):
             raise InvalidStrategyError(
                 f"Invalid Creature '{creature.name}' "
                 "for this aggressive strategy"
@@ -46,7 +47,8 @@ class DefensiveStrategy(BattleStrategy):
         return isinstance(creature, HealCapability)
 
     def act(self, creature: Creature) -> list[str]:
-        if not self.is_valid(creature):
+        if (not self.is_valid(creature)
+                or not isinstance(creature, HealCapability)):
             raise InvalidStrategyError(
                 f"Invalid Creature '{creature.name}' "
                 "for this defensive strategy"

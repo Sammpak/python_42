@@ -22,11 +22,11 @@ def battle(opponents: list[tuple[CreatureFactory, BattleStrategy]]) -> None:
                 print(b.describe())
                 print(" now fight!")
                 action_a: list[str] = strat_a.act(a)
-                for a in action_a:
-                    print(f"{a}")
-                action_b: list[str] = strat_b.act(b)
-                for b in action_b:
-                    print(f"{b}")
+                for line in action_a:
+                    print(line)
+                actions_b: list[str] = strat_b.act(b)
+                for line in actions_b:
+                    print(line)
     except InvalidStrategyError as e:
         print(f"Battle error, aborting tournament: {e}")
         pass
