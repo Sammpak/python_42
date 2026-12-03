@@ -1,5 +1,6 @@
+import os
+import site
 import sys
-from pathlib import Path
 
 
 def in_venv():
@@ -7,27 +8,26 @@ def in_venv():
 
 
 if __name__ == "__main__":
-    is_in_venv: bool = in_venv()
-    if (is_in_venv):
-        print("MATRIX STATUS: Welcome to the construct")
-        venv_path = Path(sys.prefix)
-        venv_name = venv_path.name
+    if in_venv():
+        print("MATRIX STATUS: Welcome to the construct\n")
+        print(f"Current Python: {sys.executable}")
+        print(f"Virtual Environment: {os.path.basename(sys.prefix)}")
+        print(f"Environment Path: {sys.prefix}\n")
+        print("SUCCESS: You're in an isolated environment!")
+        print("Safe to install packages without affecting")
+        print("the global system.\n")
+        print("Package installation path:")
+        print(site.getsitepackages()[0])
     else:
-        print("MATRIX STATUS: You're still plugged in")
-    print(f"Current Python: {sys.version}")
-    if (is_in_venv):
-        print(f"Virtual environment {venv_path}")
-        print(f"Virtual environment {venv_name}")
-
-    else:
-        print(" ")
-        print("Virtual Environment: None detected")
+        print("MATRIX STATUS: You're still plugged in\n")
+        print(f"Current Python: {sys.executable}")
+        print("Virtual Environment: None detected\n")
         print("WARNING: You're in the global environment!")
-        print("The machines can see everything you install.")
-        print(" ")
+        print("The machines can see everything you install.\n")
+        print("Global package path:")
+        print(site.getsitepackages()[0] + "\n")
         print("To enter the construct, run:")
         print("python -m venv matrix_env")
         print("source matrix_env/bin/activate # On Unix")
-        print(r"matrix_env\Scripts\activate  # On Windows")
-        print(" ")
+        print("matrix_env\\Scripts\\activate  # On Windows\n")
         print("Then run this program again.")
