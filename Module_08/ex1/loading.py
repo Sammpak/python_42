@@ -46,6 +46,14 @@ def do_numpy(n: int, w: int) -> tuple[int, int]:
     return (x, y)
 
 
+def show_install_help() -> None:
+    print()
+    print("Install the dependencies with:")
+    print("  pip    : pip install -r requirements.txt")
+    print("  Poetry : poetry install")
+    print("           poetry run python loading.py")
+
+
 def do_matplot(x: int, y: int) -> None:
     plt.figure(figsize=(10, 6))
     plt.title('Simulated Linear Data')
@@ -56,7 +64,6 @@ def do_matplot(x: int, y: int) -> None:
     print("Analysis complete!")
     print("Results saved to: matrix_analysis.png")
     plt.savefig('matrix_analysis.png')
-
 
 if __name__ == "__main__":
     print("LOADING STATUS: Loading programs...")
@@ -73,3 +80,4 @@ if __name__ == "__main__":
         do_matplot(nbr[0], nbr[1])
     else:
         print("Missing requirements")
+        show_install_help()
