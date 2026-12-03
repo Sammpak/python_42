@@ -1,16 +1,37 @@
-from __future__ import annotations
 import os
 import sys
-from importlib.metadata import PackageNotFoundError, metadata, version
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
+try:
     from dotenv import load_dotenv
+except ImportError:
+    print("ORACLE STATUS: python-dotenv is missing")
+    print("Install it with: pip install -r requirements.txt")
+    sys.exit(1)
+
+KEYS: tuple[str, ...] = ("MATRIX_MODE", "DATABASE_URL", "API_KEY",
+                         "LOG_LEVEL", "ZION_ENDPOINT")
 
 
-def import_module() -> None:
-    global load_dotenv
-    from dotenv import load_dotenv
+def security_check(config: dict[str, str | None]) -> None:
+    print("Environment security check:")
+    with open(__file__, encoding="utf-8") as file:
+        source = file.read()
+    secrets = [v for k in ("API_KEY", "DATABASE_URL") if (v := config[k])]
+    if any(s in source for s in secrets):
+        print("[KO] Hardcoded secrets detected")
+    else:
+        print("[OK] No hardcoded secrets detected")
+    if os.path.exists(".env"):
+        print("[OK] .env file found")
+    else:
+        print("[WARN] No .env file (using environment variables only)")
+    try:
+        with open(".gitignore", encoding="utf-8") as file:
+            ignored = ".env" in file.read().split()
+    except OSError:
+        ignored = False
+    print("[OK] .env is in .gitignore" if ignored
+          else "[KO] .env is NOT in .gitignore")
 
 
 def check_dependencies() -> bool:
@@ -27,46 +48,21 @@ def check_dependencies() -> bool:
     return True
 
 
-def load_env_var() -> dict[str, str]:
-    return {"Mode": os.environ.get("MATRIX_MODE", None),
-            "Database": os.environ.get("DATABASE_URL", None),
-            "API Access": os.environ.get("API_KEY", None),
-            "Log Level:": os.environ.get("LOG_LEVEL", None),
-            "Zion Network": os.environ.get("ZION_ENDPOINT", None)}
-
-
-def check_no_hardcoded_secrets() -> bool:
-    secrets = [v for v in (var_env_dict["Database"],
-                           var_env_dict["API Access"]) if v]
-    with open(__file__) as f:
-        source = f.read()
-    return not any(s and s in source for s in secrets)
-
-
 if __name__ == "__main__":
     if check_dependencies():
-        import_module()
         print()
-        print("ORACLE STATUS: Readizg the Matrix...")
+        print("Configuration loaded:")
+        print(f"Mode: {config['MATRIX_MODE']}")
+        print("Database: " + ("Connected" if config["DATABASE_URL"]
+                              else "Not configured"))
+        print("API Access: " + ("Authenticated" if config["API_KEY"]
+                                else "Missing"))
+        print(f"Log Level: {config['LOG_LEVEL']}")
+        print("Zion Network: " + ("Online" if config["ZION_ENDPOINT"]
+                                  else "Offline"))
         print()
-        load_dotenv()
-        var_env_dict: dict[str, str] = load_env_var()
-
-        for key, name in var_env_dict.items():
-            if name is None:
-                print(f"Missing {key} env, please check")
-                sys.exit()
-            else:
-                print(f"{key} : {name}")
+        security_check(config)
         print()
-        if check_no_hardcoded_secrets():
-            print("[OK] No hardcoded secrets detected")
-        else:
-            print("[KO] Hardcoded secrets detected")
-
-        print("Environment security check:")
-
-        print("[OK] .env file properly configured")
-        print("[OK] Production overrides available")
+        print("The Oracle sees all configurations.")
     else:
         print("Missing dependency, use pip install -r requierement")
