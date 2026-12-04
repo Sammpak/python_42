@@ -3,7 +3,7 @@ import site
 import sys
 
 
-def in_venv():
+def in_venv() -> bool:
     return sys.prefix != sys.base_prefix
 
 

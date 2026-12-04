@@ -1,18 +1,24 @@
 from __future__ import annotations
+
 from importlib.metadata import PackageNotFoundError, metadata, version
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     import matplotlib.pyplot as plt
     import numpy as np
+    import numpy.typing as npt
     import pandas as pd
+else:
+    plt = None
+    np = None
+    pd = None
 
 
 def import_module() -> None:
     global pd, np, plt
-    import matplotlib.pyplot as plt
     import numpy as np
     import pandas as pd
+    import matplotlib.pyplot as plt
 
 
 def check_dependecie() -> bool:
@@ -32,7 +38,7 @@ def check_dependecie() -> bool:
     return True
 
 
-def do_pandas(x: np.ndarray, y: np.ndarray) -> None:
+def do_pandas(x: npt.NDArray[np.float64], y: npt.NDArray[np.float64]) -> None:
     df = pd.DataFrame({
         'X': x.flatten(),
         'y': y.flatten()
@@ -40,9 +46,10 @@ def do_pandas(x: np.ndarray, y: np.ndarray) -> None:
     print(df)
 
 
-def do_numpy(n: int, w: int) -> tuple[int, int]:
-    x: int = np.random.rand(n, 1) * 10
-    y: int = w[0] * x + w[1] + np.random.randn(n, 1)
+def do_numpy(n: int, w: list[int]) -> tuple[npt.NDArray[np.float64],
+                                            npt.NDArray[np.float64]]:
+    x: npt.NDArray[np.float64] = np.random.rand(n, 1) * 10
+    y: npt.NDArray[np.float64] = w[0] * x + w[1] + np.random.randn(n, 1)
     return (x, y)
 
 
@@ -54,7 +61,7 @@ def show_install_help() -> None:
     print("           poetry run python loading.py")
 
 
-def do_matplot(x: int, y: int) -> None:
+def do_matplot(x: npt.NDArray[np.float64], y: npt.NDArray[np.float64]) -> None:
     plt.figure(figsize=(10, 6))
     plt.title('Simulated Linear Data')
     plt.xlabel('X')
@@ -65,6 +72,7 @@ def do_matplot(x: int, y: int) -> None:
     print("Results saved to: matrix_analysis.png")
     plt.savefig('matrix_analysis.png')
 
+
 if __name__ == "__main__":
     print("LOADING STATUS: Loading programs...")
     if (check_dependecie()):
@@ -72,7 +80,8 @@ if __name__ == "__main__":
         print()
         print("Analyzing Matrix data...")
         print("Processing 1000 data points...")
-        nbr: tuple[int, int] = do_numpy(1000, [2, 1])
+        nbr: tuple[npt.NDArray[np.float64],
+                   npt.NDArray[np.float64]] = do_numpy(1000, [2, 1])
         print()
         do_pandas(nbr[0], nbr[1])
         print("Analysis complete!")
