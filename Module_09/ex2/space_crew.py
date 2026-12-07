@@ -31,7 +31,7 @@ class SpaceMission(BaseModel):
     duration_days: int = Field(ge=1, le=3650)
     crew: list[Crew] = Field(min_length=1, max_length=12)
     mission_status: str = Field(default="planned")
-    budget_millions: float = Field(ge=1, le=10000)
+    budget_millions: float = Field(ge=1.0, le=10000.0)
 
     def show(self) -> None:
         print(f"Mission: {self.mission_name}")
@@ -124,14 +124,14 @@ if __name__ == "__main__":
     print("Expected validation error:")
     try:
         mission_2 = SpaceMission(
-            mission_id="B2024_MARS",
+            mission_id="M2024_MARS",
             mission_name="Mars Colony Establishment",
             destination="Mars",
             duration_days=900,
             budget_millions=2500,
             launch_date=datetime.now(),
             mission_status="GOOD",
-            crew=[alice, john, sarah]
+            crew=[alice, alice, alice]
         )
     except ValidationError as e:
         print(e.errors()[0]["msg"])

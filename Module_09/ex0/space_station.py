@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, ValidationError, field_validator
+from pydantic import BaseModel, Field, ValidationError
 from datetime import datetime
 from typing import Optional
 
@@ -19,7 +19,7 @@ class SpaceStation(BaseModel):
         print(f"Crew: {self.crew_size}")
         print(f"Power: {self.power_level}")
         print(f"Oxygen: {self.oxygen_level}%")
-        print(f"Status: {self.last_maintenance}%")
+        print(f"Status: {self.last_maintenance}")
         print(f"Is Op: {self.is_operational}")
         if (self.notes is not None):
             print(f"Note: {self.notes}")
