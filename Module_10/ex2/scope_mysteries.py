@@ -1,7 +1,7 @@
 from typing import Callable, Any
 
 
-def mage_counter() -> Callable:
+def mage_counter() -> Callable[..., int]:
     count: int = 0
 
     def counter() -> int:
@@ -12,7 +12,7 @@ def mage_counter() -> Callable:
     return counter
 
 
-def spell_accumulator(initial_power: int) -> Callable:
+def spell_accumulator(initial_power: int) -> Callable[[int], int]:
     power: int = initial_power
 
     def add_value(*target: int) -> int:
@@ -22,13 +22,13 @@ def spell_accumulator(initial_power: int) -> Callable:
     return add_value
 
 
-def enchantment_factory(enchantment_type: str) -> Callable:
+def enchantment_factory(enchantment_type: str) -> Callable[[str], str]:
     def enchanted(*target: str) -> str:
         return enchantment_type + " " + target[0]
     return enchanted
 
 
-def memory_vault() -> dict[str, Callable]:
+def memory_vault() -> dict[str, Callable[..., Any]]:
     vault: dict[str, Any] = {}
 
     def store(key: str, value: Any) -> None:
@@ -65,4 +65,3 @@ if __name__ == "__main__":
     vault = memory_vault()
     vault["store"]("answer", 42)
     print(vault["recall"]("answer"))
-

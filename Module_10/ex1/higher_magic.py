@@ -1,6 +1,4 @@
-from typing import Callable, Any, Tuple
-
-# spells
+from typing import Callable, Any
 
 
 def heal(target: str, power: int) -> str:
@@ -25,19 +23,24 @@ def zoltraak(target: str, power: int) -> str:
 # callable
 
 
-def spell_combiner(spell1: Callable, spell2: Callable) -> Callable:
-    def combined_spell(*target: Any) -> Tuple[Any, Any]:
-        return (spell1(*target), spell2(*target))
+def spell_combiner(spell1: Callable[[str, int], str],
+                   spell2: Callable[[str, int], str]
+                   ) -> Callable[[str, int], tuple[str, str]]:
+    def combined_spell(target: str, power: int) -> tuple[str, str]:
+        return (spell1(target, power), spell2(target, power))
     return combined_spell
 
 
-def power_amplifier(base_spell: Callable, multiplier: int) -> Callable:
+def power_amplifier(base_spell: Callable[[str, int], str],
+                    multiplier: int) -> Callable[[str, int], tuple[str, str]]:
     def power_multi(*target: Any) -> Any:
         return base_spell(target[0], target[1] * multiplier)
     return power_multi
 
 
-def conditional_caster(condition: Callable, spell: Callable) -> Callable:
+def conditional_caster(condition: Callable[[], bool],
+                       spell: Callable[[str, int], str]
+                       ) -> Callable[[str, int], str]:
     def spell_fizzled(*target: Any) -> Any:
         return f"The spell for {target[0]} for {target[1]} failed"
     if condition():
@@ -45,8 +48,9 @@ def conditional_caster(condition: Callable, spell: Callable) -> Callable:
     return spell_fizzled
 
 
-def spell_sequence(spells: list[Callable]) -> Callable:
-    def all_spell(*target: Any) -> Tuple[Any, Any]:
+def spell_sequence(spells: list[Callable[[str, int], str]]
+                   ) -> Callable[[str, int], list[str]]:
+    def all_spell(*target: Any) -> list[Any]:
         return [spell(target[0], target[1]) for spell in spells]
     return all_spell
 

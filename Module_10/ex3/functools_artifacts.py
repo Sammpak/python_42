@@ -1,10 +1,11 @@
 from typing import Callable, Any
 import functools
 import operator
+from functools import lru_cache
 
 
 def spell_reducer(spells: list[int], operation: str) -> int:
-    operations = {
+    operations: dict[str, Callable[[int, int], int]] = {
         "add": operator.add,
         "multiply": operator.mul,
         "max": max,
@@ -23,17 +24,17 @@ def spell_reducer(spells: list[int], operation: str) -> int:
     return functools.reduce(operations[operation], spells)
 
 
-def partial_enchanter(base_enchantment: Callable) -> dict[str, Callable]:
+def partial_enchanter(
+    base_enchantment: Callable[[int, str, str], str],
+) -> dict[str, Callable[[str], str]]:
     return {
         "fire_enchant": functools.partial(base_enchantment, 50, "fire"),
-        "ice_enchant": functools.partial(base_enchantment, 50, "ice"),
-        "lightning_enchant": functools.partial(
-            base_enchantment, 50, "lightning"
-        ),
+        "water_enchant": functools.partial(base_enchantment, 50, "water"),
+        "zooltrak_enchant": functools.partial(base_enchantment, 50, "zoltrak"),
     }
 
 
-@functools.lru_cache(maxsize=None)
+@lru_cache()
 def memoized_fibonacci(n: int) -> int:
     if n < 2:
         return n
@@ -51,12 +52,11 @@ def spell_dispatcher() -> Callable[[Any], str]:
 
     @cast.register(str)
     def _(spell: str) -> str:
-        return f"Enchantment: {spell} applied"
+        return f"Enchantement: {spell}"
 
     @cast.register(list)
-    def _(spell: list) -> str:
-        results = [cast(s) for s in spell]
-        return "Multi-cast: " + " | ".join(results)
+    def _(spell: list[Any]) -> str:
+        return f"Multi cast: {len(spell)}"
 
     return cast
 
@@ -70,7 +70,7 @@ if __name__ == "__main__":
         print(spell_reducer(spells, "max"))
         print(spell_reducer(spells, "min"))
 
-        print("\nTesting partial_enchanter...")
+        print("Testing partial_enchanter...")
 
         def base_enchantment(power: int, element: str, target: str) -> str:
             return f"{element} enchantment ({power}) on {target}"
@@ -79,12 +79,12 @@ if __name__ == "__main__":
         for name, func in enchants.items():
             print(f"{name}: {func('Sword')}")
 
-        print("\nTesting memoized_fibonacci...")
+        print("Testing memoized_fibonacci...")
         print(memoized_fibonacci(10))
         print(memoized_fibonacci(30))
         print(memoized_fibonacci.cache_info())
 
-        print("\nTesting spell_dispatcher...")
+        print("Testing spell_dispatcher...")
         dispatcher = spell_dispatcher()
         print(dispatcher(42))
         print(dispatcher("fireball"))
